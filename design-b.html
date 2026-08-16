@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZVAULT — Design B: Void</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090B;
+      --surface: #131316;
+      --surface-hover: #1A1A1F;
+      --border: rgba(255,255,255,0.06);
+      --border-hover: rgba(255,255,255,0.12);
+      --text-primary: #F4F4F5;
+      --text-secondary: rgba(255,255,255,0.55);
+      --text-tertiary: rgba(255,255,255,0.3);
+      --accent: #FDFF00;
+      --accent-dim: rgba(253,255,0,0.15);
+      --accent-glow: rgba(253,255,0,0.06);
+      --red: #EF4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-full: 9999px;
+      --font-display: 'Space Grotesk', 'Inter', sans-serif;
+      --font-body: 'Inter', -apple-system, sans-serif;
+      --transition: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ── AMBIENT GLOW ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -40%;
+      left: -20%;
+      width: 80%;
+      height: 80%;
+      background: radial-gradient(ellipse at center, rgba(253,255,0,0.03) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -40%;
+      right: -20%;
+      width: 70%;
+      height: 70%;
+      background: radial-gradient(ellipse at center, rgba(253,255,0,0.02) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GRAIN ── */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 180px 180px;
+    }
+
+    /* ── REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 48px);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(9, 9, 11, 0.7);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border-bottom: 1px solid var(--border);
+      height: 72px;
+      display: flex;
+      align-items: center;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      overflow: hidden;
+      padding: 14px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 30s linear infinite;
+    }
+
+    .marquee-track span {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      padding: 0 24px;
+    }
+
+    .marquee-track span.highlight {
+      color: var(--accent);
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 200px 0 140px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+      padding: 8px 20px;
+      border-radius: var(--radius-full);
+    }
+
+    .hero-label-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: glow-pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 4px var(--accent), 0 0 12px var(--accent-dim); opacity: 1; }
+      50% { box-shadow: 0 0 8px var(--accent), 0 0 20px var(--accent-dim); opacity: 0.7; }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(52px, 9vw, 120px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      text-shadow: 0 0 120px var(--accent-glow);
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 1.8vw, 18px);
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 16px 36px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: 0 0 40px var(--accent-dim);
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 60px rgba(253,255,0,0.25);
+    }
+
+    .hero-cta svg {
+      width: 16px;
+      height: 16px;
+      transition: transform var(--transition);
+    }
+    .hero-cta:hover svg { transform: translateX(4px); }
+
+    /* ── PRODUCTS ── */
+    .products-section {
+      padding: 80px 0 140px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 48px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .section-count {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    @media (min-width: 640px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-hover);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px var(--border-hover);
+    }
+
+    .product-image-container {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #0E0E10;
+      overflow: hidden;
+    }
+
+    .product-image-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+      filter: brightness(0.9);
+    }
+
+    .product-card:hover .product-image-container img {
+      transform: scale(1.05);
+      filter: brightness(1);
+    }
+
+    .product-image-glow {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--transition);
+      background: radial-gradient(circle at 50% 50%, var(--accent-glow), transparent 70%);
+    }
+    .product-card:hover .product-image-glow { opacity: 1; }
+
+    .product-badge-wrap {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 2;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      backdrop-filter: blur(12px);
+    }
+
+    .badge-sold-out {
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+    }
+
+    .badge-available {
+      background: rgba(253,255,0,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(253,255,0,0.2);
+    }
+
+    .product-info {
+      padding: 24px 24px 28px;
+    }
+
+    .product-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .product-brand {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .product-size {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.06);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .product-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .product-subtitle {
+      font-size: 14px;
+      color: var(--text-tertiary);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .product-price {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .btn-buy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-buy:hover {
+      box-shadow: 0 0 30px var(--accent-dim);
+      transform: translateX(2px);
+    }
+
+    .btn-buy svg {
+      width: 14px;
+      height: 14px;
+      transition: transform var(--transition);
+    }
+    .btn-buy:hover svg { transform: translateX(3px); }
+
+    .btn-buy.sold-out {
+      background: rgba(255,255,255,0.06);
+      color: var(--text-tertiary);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* ── TRUST ── */
+    .trust-bar {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .trust-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .trust-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .trust-icon-wrap svg {
+      width: 18px;
+      height: 18px;
+      color: var(--text-secondary);
+    }
+
+    .trust-text-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .trust-text-desc {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+
+    .footer-text {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-socials a {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    .footer-socials a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">ZVAULT</a>
+      <ul class="nav-links">
+        <li><a href="#products">Shop</a></li>
+        <li><a href="#trust">About</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-label reveal"><span class="hero-label-dot"></span> Now Live</div>
+      <h1 class="reveal" style="transition-delay:0.1s">THE VAULT<br>IS OPEN</h1>
+      <p class="hero-sub reveal" style="transition-delay:0.2s">Authenticated deadstock sneakers. Verified, packed, and shipped free across the UK.</p>
+      <a href="#products" class="hero-cta reveal" style="transition-delay:0.3s">Browse Drops <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Free UK Shipping</span><span class="highlight">✦</span>
+      <span>100% Authentic</span><span class="highlight">✦</span>
+      <span>Deadstock Only</span><span class="highlight">✦</span>
+      <span>Secure Payment</span><span class="highlight">✦</span>
+      <span>Verified Sellers</span><span class="highlight">✦</span>
+      <span>Free UK Shipping</span><span class="highlight">✦</span>
+      <span>100% Authentic</span><span class="highlight">✦</span>
+      <span>Deadstock Only</span><span class="highlight">✦</span>
+      <span>Secure Payment</span><span class="highlight">✦</span>
+      <span>Verified Sellers</span><span class="highlight">✦</span>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <section class="products-section" id="products">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-title">Current Drops</div>
+        <div class="section-count">3 Products</div>
+      </div>
+      <div class="product-grid">
+
+        <!-- Travis Scott — SOLD OUT -->
+        <div class="product-card reveal" style="transition-delay:0.05s">
+          <div class="product-image-container">
+            <div class="product-badge-wrap"><span class="badge badge-sold-out">Sold Out</span></div>
+            <div class="product-image-glow"></div>
+            <img src="https://static.nike.com/a/images/w_960,c_limit,q_auto,f_auto/ed5714a0-2b5b-4461-9b4b-4a7da8ad3e02/air-jordan-1-low-x-travis-scott-shy-pink-and-tropical-pink-iq7604-101-release-date.jpg" alt="Travis Scott AJ1 Low" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="product-brand-row">
+              <span class="product-brand">Jordan x Travis Scott</span>
+              <span class="product-size">UK 9.5</span>
+            </div>
+            <div class="product-name">Travis Scott AJ1 Low</div>
+            <div class="product-subtitle">“Sail Tropical Pink”</div>
+            <div class="product-footer">
+              <div class="product-price">£340</div>
+              <button class="btn-buy sold-out" disabled>Sold Out</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nigel Sylvester -->
+        <div class="product-card reveal" style="transition-delay:0.15s">
+          <div class="product-image-container">
+            <div class="product-badge-wrap"><span class="badge badge-available">In Stock</span></div>
+            <div class="product-image-glow"></div>
+            <img src="https://static.nike.com/a/images/w_960,c_limit,q_auto,f_auto/a57c43d6-8d12-4c87-ae03-86685528e731/bike-air-x-nigel-sylvester-x-air-jordan-4-brick-after-brick-iq8055-100-release-date.jpg" alt="Nigel Sylvester AJ4" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="product-brand-row">
+              <span class="product-brand">Nike</span>
+              <span class="product-size">UK 10</span>
+            </div>
+            <div class="product-name">Nigel Sylvester AJ4</div>
+            <div class="product-subtitle">“Brick After Brick”</div>
+            <div class="product-footer">
+              <div class="product-price">£205</div>
+              <button class="btn-buy">Buy Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOI Mule -->
+        <div class="product-card reveal" style="transition-delay:0.25s">
+          <div class="product-image-container">
+            <div class="product-badge-wrap"><span class="badge badge-available">In Stock</span></div>
+            <div class="product-image-glow"></div>
+            <img src="https://static.nike.com/a/images/w_960,c_limit,q_auto,f_auto/6923f0f9-6c04-4887-9f80-d680dbd2e967/nike-x-kids-of-immigrants-koi-t90-mule-ih4422-201-release-date.jpg" alt="Nike T90 Mule x KOI" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="product-brand-row">
+              <span class="product-brand">Nike x Kids of Immigrants</span>
+              <span class="product-size">UK 9</span>
+            </div>
+            <div class="product-name">Nike T90 Mule × KOI</div>
+            <div class="product-subtitle">“Brown”</div>
+            <div class="product-footer">
+              <div class="product-price">£140</div>
+              <button class="btn-buy">Buy Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="trust-bar" id="trust">
+    <div class="container">
+      <div class="trust-grid">
+        <div class="trust-item reveal">
+          <div class="trust-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <div class="trust-text-title">100% Authentic</div>
+            <div class="trust-text-desc">Every pair verified and sourced direct from Nike.</div>
+          </div>
+        </div>
+        <div class="trust-item reveal" style="transition-delay:0.1s">
+          <div class="trust-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13" rx="2" ry="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <div>
+            <div class="trust-text-title">Free UK Delivery</div>
+            <div class="trust-text-desc">Fully insured shipping at no extra cost.</div>
+          </div>
+        </div>
+        <div class="trust-item reveal" style="transition-delay:0.2s">
+          <div class="trust-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <div class="trust-text-title">Secure Payment</div>
+            <div class="trust-text-desc">Stripe-powered checkout. Your data stays safe.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo">ZVAULT</div>
+      <div class="footer-socials">
+        <a href="#">Instagram</a>
+        <a href="#">Discord</a>
+        <a href="#">Twitter</a>
+      </div>
+      <div class="footer-text">© 2025 ZVault</div>
+    </div>
+  </footer>
+
+  <!-- REVEAL -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

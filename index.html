@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZVAULT — Design Previews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #09090B; color: #F4F4F5; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .wrap { max-width: 800px; width: 100%; padding: 40px 24px; }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 40px; text-align: center; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card { display: block; text-decoration: none; color: inherit; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 36px 28px; background: rgba(255,255,255,0.03); transition: all 0.4s cubic-bezier(0.22,1,0.36,1); }
+    .card:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); transform: translateY(-4px); }
+    .card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 16px; }
+    .card-a .card-label { color: #FDFF00; }
+    .card-b .card-label { color: #FDFF00; }
+    .card-name { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .card-desc { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+    .card-arrow { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); transition: color 0.3s; }
+    .card:hover .card-arrow { color: #FDFF00; }
+    .card-arrow svg { width: 14px; height: 14px; transition: transform 0.3s; }
+    .card:hover .card-arrow svg { transform: translateX(4px); }
+    .note { text-align: center; margin-top: 40px; font-size: 12px; color: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>ZVAULT Design Previews</h1>
+    <div class="grid">
+      <a href="design-a.html" class="card card-a">
+        <div class="card-label">Design A</div>
+        <div class="card-name">Luxe Minimal</div>
+        <div class="card-desc">Warm off-white, grain texture, Space Grotesk headings, subtle scroll reveals, refined shadows.</div>
+        <div class="card-arrow">View <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+      <a href="design-b.html" class="card card-b">
+        <div class="card-label">Design B</div>
+        <div class="card-name">Void</div>
+        <div class="card-desc">Deep black, yellow glow accents, animated marquee ticker, ambient lighting, dark luxury.</div>
+        <div class="card-arrow">View <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+    </div>
+    <div class="note">Nothing on zvault.uk has changed. These are static mockups only.</div>
+  </div>
+</body>
+</html>
